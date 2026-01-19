@@ -1,0 +1,22 @@
+.toggle-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-right: 5px;
+    font-size: 12px;
+    width: 20px;
+    text-align: center;
+    padding: 0;
+}
+
+.no-toggle {
+    display: inline-block;
+    width: 20px;
+    text-align: center;
+    margin-right: 5px;
+    color: #ccc;
+}
+
+.level-1 { background-color: #f8f9fa; }
+.level-2 { background-color: #f1f3f4; }
+.level-3 { background-color: #e9ecef; }

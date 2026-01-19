@@ -1,0 +1,17 @@
+<div class="tag-filter-panel">
+    <h3>{{ heading }}</h3>
+    <div class="tag-filter-checkboxes" style="max-height: 200px; overflow-y: auto; border: 1px solid #e6e6e6; padding: 10px; background: #f9f9f9;">
+        {% for tag in tags %}
+        <div class="tag-filter-checkbox" style="margin-bottom: 5px;">
+            <label style="display: flex; align-items: center; padding: 5px; cursor: pointer;">
+                <input type="checkbox"
+                       name="{{ field_name }}"
+                       value="{{ tag.id }}"
+                       {% if tag.id in current_tag_ids %}checked{% endif %}
+                       style="margin-right: 8px;">
+                <span>{{ tag.name }}</span>
+            </label>
+        </div>
+        {% endfor %}
+    </div>
+</div>

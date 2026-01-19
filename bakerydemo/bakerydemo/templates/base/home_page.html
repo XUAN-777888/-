@@ -1,0 +1,854 @@
+{% extends "base.html" %}
+{% load static wagtailimages_tags wagtailcore_tags %}
+
+{% block content %}
+<style>
+    /* Custom Styles for Case Center */
+    /* Hide default header */
+    .header {
+        display: none !important;
+    }
+
+    .case-center-container {
+        padding: 20px;
+        background-color: #f5f5f5;
+        min-height: 100vh;
+        font-size: 13px; /* Global base font size */
+    }
+    
+    /* Flex layout configuration */
+    .case-content-row {
+        display: flex;
+        flex-wrap: wrap;
+        /* Align items to start so they don't force equal height, allowing sticky to work properly */
+        align-items: flex-start;
+    }
+
+    .sidebar-sticky-wrapper {
+        position: sticky;
+        top: 30px;
+        /* Fixed height to viewport height minus margins to ensure internal scrolling works */
+        height: calc(300vh - 30px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar {
+        background: #fff;
+        padding: 20px 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        flex-shrink: 0; /* Prevent business section from shrinking */
+    }
+    
+    .sidebar-projects {
+        flex: 1; /* Take up remaining space */
+        display: flex;
+        flex-direction: column;
+        overflow: hidden; /* Container hides overflow */
+        margin-bottom: 0; /* Override default margin */
+    }
+    
+    .sidebar-projects .sidebar-list-container {
+        overflow-y: auto; /* Enable vertical scrolling */
+        flex: 1; /* Fill the sidebar-projects container */
+        padding-right: 5px; /* Space for scrollbar */
+    }
+    
+    /* Custom Scrollbar for Projects */
+    .sidebar-projects .sidebar-list-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    .sidebar-projects .sidebar-list-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    .sidebar-projects .sidebar-list-container::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+    .sidebar-projects .sidebar-list-container::-webkit-scrollbar-thumb:hover {
+        background: #e60012;
+    }
+
+    .sidebar-title {
+        font-weight: bold;
+        border-bottom: 2px solid #e60012; /* Red underline */
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 14px; /* Reduced from 16px */
+    }
+    
+    .sidebar-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .sidebar-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .sidebar-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .sidebar-list li a {
+        color: #666;
+        text-decoration: none;
+        display: block;
+        transition: color 0.2s;
+        font-size: 13px; /* Explicitly set */
+    }
+    
+    .sidebar-list li a:hover {
+        color: #e60012;
+        padding-left: 5px;
+    }
+
+    .sidebar-list li a.active {
+        color: #e60012;
+        padding-left: 5px;
+        font-weight: bold;
+    }
+
+    .main-content {
+        padding-left: 10px;
+    }
+
+    /* Search Bar */
+    .search-wrapper {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .search-input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #e60012;
+        border-radius: 4px 0 0 4px;
+        outline: none;
+        font-size: 13px; /* Reduced from 14px */
+    }
+    
+    .search-btn {
+        padding: 12px 30px;
+        background-color: #e60012;
+        color: #fff;
+        border: 2px solid #e60012;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+        font-size: 14px; /* Reduced from 16px */
+        font-weight: bold;
+    }
+    
+    .search-btn:hover {
+        background-color: #c4000f;
+        border-color: #c4000f;
+    }
+    
+    /* Tag Filter */
+    .filter-wrapper {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        position: relative; /* For toggle button */
+    }
+    
+    .filter-content {
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+        max-height: 120px; /* Default collapsed height (approx 2 rows) */
+    }
+
+    .filter-content.expanded {
+        max-height: none;
+    }
+    
+    .filter-toggle-btn {
+        display: block;
+        margin: 10px auto 0;
+        width: 80px;
+        height: 24px;
+        line-height: 24px;
+        text-align: center;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        color: #666;
+        font-size: 12px; /* Keep small */
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .filter-toggle-btn:hover {
+        color: #e60012;
+        border-color: #e60012;
+    }
+
+    .filter-row {
+        display: flex;
+        margin-bottom: 15px;
+        align-items: flex-start;
+        border-bottom: 1px dashed #eee;
+        padding-bottom: 10px;
+    }
+    
+    .filter-row:last-child {
+        margin-bottom: 0;
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    
+    .selected-filters-bar {
+        border-bottom: 1px dashed #eee;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .selected-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #fff;
+        border: 1px solid #e60012;
+        color: #e60012;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px; /* Keep small */
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .selected-tag:hover {
+        background: #e60012;
+        color: #fff;
+    }
+    
+    .selected-tag .close-icon {
+        margin-left: 5px;
+        font-weight: bold;
+    }
+
+    .clear-filters-btn {
+        margin-left: auto;
+        color: #999;
+        font-size: 12px; /* Keep small */
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+    }
+    
+    .clear-filters-btn:hover {
+        color: #666;
+    }
+
+    .filter-label {
+        width: 80px;
+        font-weight: bold;
+        color: #333;
+        padding-top: 2px;
+        font-size: 13px; /* Match base */
+    }
+    
+    .filter-options {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .filter-tag {
+        display: inline-block;
+        color: #666;
+        cursor: pointer;
+        padding: 2px 10px;
+        border-radius: 20px;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 13px; /* Match base */
+    }
+    
+    .filter-tag:hover, .filter-tag.active {
+        color: #fff;
+        background: #e60012;
+    }
+
+    /* Case List */
+    .case-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    
+    .case-card {
+        background: #fff;
+        border-radius: 4px;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #eee;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .case-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .case-image-wrapper {
+        position: relative;
+        padding-top: 66.67%; /* 3:2 Aspect Ratio */
+        overflow: hidden;
+        background: #f9f9f9;
+    }
+
+    .case-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .case-info {
+        padding: 15px;
+    }
+    
+    .case-title {
+        font-size: 14px; /* Reduced from 16px */
+        color: #333;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: bold;
+    }
+    
+    .case-meta {
+        margin-top: 10px;
+        font-size: 12px; /* Already small */
+        color: #999;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Helper classes */
+    .text-red { color: #e60012; }
+
+    /* Modal Styles */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .case-modal {
+        background: #fff;
+        width: 90%;
+        max-width: 1200px;
+        height: 70vh; /* Fixed height relative to viewport */
+        border-radius: 2px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 24px;
+        color: #999;
+        cursor: pointer;
+        z-index: 10;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.8);
+        border-radius: 50%;
+    }
+
+    .modal-close:hover {
+        color: #333;
+        background: #fff;
+    }
+
+    .modal-body {
+        display: flex;
+        flex: 1;
+        overflow: hidden; /* Contain scroll within body */
+        padding: 20px;
+        gap: 30px;
+    }
+
+    .modal-left {
+        flex: 3;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding-top: 60px;
+    }
+
+    .modal-title-section {
+        margin-bottom: 15px;
+        flex-shrink: 0;
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin: 0 0 5px 0;
+        line-height: 1.4;
+    }
+
+    .modal-warning {
+        color: #e60012;
+        font-size: 12px;
+    }
+
+    .modal-image-container {
+        flex: 1;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 4px;
+    }
+
+    .modal-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .modal-right {
+        flex: 1.5;
+        overflow-y: auto;
+        padding-right: 5px;
+        padding-top: 60px;
+    }
+
+    /* Custom scrollbar for modal right */
+    .modal-right::-webkit-scrollbar {
+        width: 6px;
+    }
+    .modal-right::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    .modal-right::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+
+    .download-btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: #e60012;
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        transition: background 0.2s;
+    }
+
+    .download-btn:hover {
+        background: #c4000f;
+        color: #fff;
+    }
+
+    .info-group {
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .info-tag {
+        border: 1px solid #ddd;
+        border-radius: 15px;
+        padding: 2px 10px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .info-row {
+        display: flex;
+        margin-bottom: 15px;
+        font-size: 13px;
+    }
+
+    .info-key {
+        width: 70px;
+        color: #333;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .info-value {
+        color: #666;
+        flex: 1;
+        word-break: break-all;
+    }
+
+    .info-value.description {
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="case-center-container">
+    <div class="container-fluid">
+        <div class="row case-content-row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2">
+                <div class="sidebar-sticky-wrapper">
+                    {% if pc_logo_url %}
+                    <div class="sidebar-logo" style="margin-bottom: 20px; text-align: center;">
+                        <img src="{{ pc_logo_url }}" alt="Logo" style="max-width: 100%; height: auto; max-height: 80px;">
+                    </div>
+                    {% endif %}
+                    <div class="sidebar">
+                        <div class="sidebar-title">业务板块</div>
+                        <ul class="sidebar-list">
+                            <li><a href="?{% if request.GET.project %}project={{ request.GET.project }}{% endif %}" class="{% if not request.GET.plate %}active{% endif %}">全部</a></li>
+                            {% for section in business_sections %}
+                                <li><a href="?plate={{ section.id }}" class="{% if request.GET.plate == section.id %}active{% endif %}">{{ section.business_name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="sidebar sidebar-projects">
+                        <div class="sidebar-title">项目</div>
+                        <div class="sidebar-list-container">
+                            <ul class="sidebar-list">
+                                <li><a href="?{% if request.GET.plate %}plate={{ request.GET.plate }}{% endif %}" class="{% if not request.GET.project %}active{% endif %}">全部</a></li>
+                                {% for project in projects %}
+                                    <li><a href="?project={{ project.id }}" class="{% if request.GET.project == project.id %}active{% endif %}">{{ project.project_name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Search -->
+                <form action="." method="get" class="search-wrapper">
+                    <input type="text" class="search-input" placeholder="请输入关键词搜索..." name="query" value="{{ request.GET.query }}">
+                    <button type="submit" class="search-btn">搜索</button>
+                </form>
+                
+                {% if home_prompt %}
+                <div class="home-prompt" style="margin-bottom: 20px; color: #666; font-size: 14px; padding: 0 5px;">
+                    {{ home_prompt }}
+                </div>
+                {% endif %}
+                
+                <!-- Filters -->
+                <div class="filter-wrapper">
+                    {% if selected_tags %}
+                    <div class="selected-filters-bar">
+                        <span class="filter-label">筛选条件:</span>
+                        {% for tag in selected_tags %}
+                            <a href="{{ tag.remove_url }}" class="selected-tag">
+                                {{ tag.tag_name }} <span class="close-icon">&times;</span>
+                            </a>
+                        {% endfor %}
+                        
+                        <a href="{{ clear_all_tags_url }}" class="clear-filters-btn">
+                            <svg style="width: 14px; height: 14px; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            清空筛选
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <div class="filter-content" id="filterContent">
+                        {% for filter in filter_categories %}
+                        <div class="filter-row">
+                            <span class="filter-label">{{ filter.category.tag_name }}:</span>
+                            <div class="filter-options">
+                                <a href="?{% if request.GET.plate %}plate={{ request.GET.plate }}&{% endif %}{% if request.GET.project %}project={{ request.GET.project }}&{% endif %}" class="filter-tag {% if not request.GET.tag %}active{% endif %}">全部</a>
+                                {% for option in filter.options %}
+                                    <a href="{{ option.url }}" class="filter-tag {% if option.is_selected %}active{% endif %}">{{ option.tag_name }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="filter-toggle-btn" onclick="toggleFilters()" id="filterToggleBtn">展开 ▼</div>
+                </div>
+
+                <script>
+                    // Immediately restore state to prevent flickering
+                    (function() {
+                        var isExpanded = localStorage.getItem('filterExpanded') === 'true';
+                        var content = document.getElementById('filterContent');
+                        var btn = document.getElementById('filterToggleBtn');
+                        
+                        if (isExpanded) {
+                            content.classList.add('expanded');
+                            btn.innerHTML = '收起 ▲';
+                        }
+                    })();
+
+                    function toggleFilters() {
+                        var content = document.getElementById('filterContent');
+                        var btn = document.getElementById('filterToggleBtn');
+                        
+                        if (content.classList.contains('expanded')) {
+                            content.classList.remove('expanded');
+                            btn.innerHTML = '展开 ▼';
+                            localStorage.setItem('filterExpanded', 'false');
+                        } else {
+                            content.classList.add('expanded');
+                            btn.innerHTML = '收起 ▲';
+                            localStorage.setItem('filterExpanded', 'true');
+                        }
+                    }
+                </script>
+                
+                <!-- Case List -->
+                <div class="case-grid">
+                    {% for case in cases %}
+                        <div class="case-card" onclick="openModal({
+                            name: '{{ case.name|escapejs }}',
+                            watermarkedUrl: '{% if case.watermarked_url %}{{ case.watermarked_url|escapejs }}{% endif %}',
+                            coverFile: '{% if case.cover_file %}{{ case.cover_file|escapejs }}{% endif %}',
+                            filesUrl: '{% if case.files_url %}{{ case.files_url.url|escapejs }}{% endif %}',
+                            tags: '{{ case.tag_name|default:''|escapejs }}',
+                            projectNumber: '{{ case.project_number|default:'0'|escapejs }}',
+                            projectName: '{{ case.project_name|default:''|escapejs }}',
+                            plate: '{{ case.plate|default:''|escapejs }}',
+                            detail: '{{ case.detail|default:''|escapejs|linebreaksbr }}'
+                        })" style="cursor: pointer;">
+                            <div class="case-image-wrapper">
+                                {% if case.watermarked_url %}
+                                    <img src="{{ case.watermarked_url }}" class="case-image" alt="{{ case.name }}">
+                                {% elif case.cover_file %}
+                                    <img src="/media/{{ case.cover_file }}" class="case-image" alt="{{ case.name }}">
+                                {% elif case.files_url %}
+                                    <img src="{{ case.files_url.url }}" class="case-image" alt="{{ case.name }}">
+                                {% else %}
+                                    <div class="case-image" style="background: #eee; display: flex; align-items: center; justify-content: center; color: #999;">暂无图片</div>
+                                {% endif %}
+                            </div>
+                            <div class="case-info">
+                                <h3 class="case-title" title="{{ case.name }}">{{ case.name }}</h3>
+                                <div class="case-meta">
+                                    <span>{{ case.project_name|default:"" }}</span>
+                                    <span>{{ case.create_time|slice:":10" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px; color: #999;">
+                            暂无案例数据
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if cases.has_other_pages %}
+                <div class="pagination-wrapper" style="margin-top: 30px; display: flex; justify-content: center;">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination" style="display: flex; list-style: none; gap: 5px;">
+                            {% if cases.has_previous %}
+                                <li>
+                                    <a href="?page={{ cases.previous_page_number }}{% if request.GET.plate %}&plate={{ request.GET.plate }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}" style="padding: 8px 12px; border: 1px solid #ddd; color: #333; text-decoration: none; border-radius: 4px;">&laquo; 上一页</a>
+                                </li>
+                            {% else %}
+                                <li class="disabled">
+                                    <span style="padding: 8px 12px; border: 1px solid #eee; color: #ccc; border-radius: 4px;">&laquo; 上一页</span>
+                                </li>
+                            {% endif %}
+                            
+                            {% for i in elided_page_range %}
+                                {% if i == cases.paginator.ELLIPSIS %}
+                                    <li class="disabled">
+                                        <span style="padding: 8px 12px; border: 1px solid #eee; color: #ccc; border-radius: 4px;">...</span>
+                                    </li>
+                                {% elif cases.number == i %}
+                                    <li class="active">
+                                        <span style="padding: 8px 12px; border: 1px solid #e60012; background-color: #e60012; color: #fff; border-radius: 4px;">{{ i }}</span>
+                                    </li>
+                                {% else %}
+                                    <li>
+                                        <a href="?page={{ i }}{% if request.GET.plate %}&plate={{ request.GET.plate }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}" style="padding: 8px 12px; border: 1px solid #ddd; color: #333; text-decoration: none; border-radius: 4px;">{{ i }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if cases.has_next %}
+                                <li>
+                                    <a href="?page={{ cases.next_page_number }}{% if request.GET.plate %}&plate={{ request.GET.plate }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}{% if request.GET.tag %}&tag={{ request.GET.tag }}{% endif %}{% if request.GET.query %}&query={{ request.GET.query }}{% endif %}" style="padding: 8px 12px; border: 1px solid #ddd; color: #333; text-decoration: none; border-radius: 4px;">下一页 &raquo;</a>
+                                </li>
+                            {% else %}
+                                <li class="disabled">
+                                    <span style="padding: 8px 12px; border: 1px solid #eee; color: #ccc; border-radius: 4px;">下一页 &raquo;</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Case Detail Modal -->
+<div class="modal-overlay" id="caseModal">
+    <div class="case-modal">
+        <div class="modal-close" onclick="closeModal()">&times;</div>
+        <div class="modal-body">
+            <!-- Left Side: Title + Image -->
+            <div class="modal-left">
+                <div class="modal-title-section">
+                    <h2 class="modal-title" id="modalTitle"></h2>
+                    <div class="modal-warning">{{ detail_prompt }}</div>
+                </div>
+                <div class="modal-image-container">
+                    <img src="" alt="" class="modal-image" id="modalImage">
+                </div>
+            </div>
+            
+            <!-- Right Side: Info + Download -->
+            <div class="modal-right">
+                <a href="#" class="download-btn" id="modalDownloadBtn" download>立即下载</a>
+                
+                <div class="info-group">
+                    <div class="info-label">标签</div>
+                    <div class="tags-container" id="modalTags">
+                        <!-- Tags will be injected here -->
+                    </div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-key">项目编号:</div>
+                    <div class="info-value" id="modalProjectNumber"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-key">项目名称:</div>
+                    <div class="info-value" id="modalProjectName"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-key">业务板块:</div>
+                    <div class="info-value" id="modalPlate"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-key">说明:</div>
+                    <div class="info-value description" id="modalDescription"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal(caseData) {
+        document.getElementById('modalTitle').textContent = caseData.name;
+        
+        // Image logic
+        const img = document.getElementById('modalImage');
+        if (caseData.watermarkedUrl) {
+            img.src = caseData.watermarkedUrl;
+        } else if (caseData.coverFile) {
+            img.src = '/media/' + caseData.coverFile;
+        } else if (caseData.filesUrl) {
+            img.src = caseData.filesUrl;
+        } else {
+            img.src = ''; // Or placeholder
+        }
+        
+        // Download link - prioritize watermarked, then fallback
+        const downloadBtn = document.getElementById('modalDownloadBtn');
+        downloadBtn.href = img.src;
+        
+        // Tags
+        const tagsContainer = document.getElementById('modalTags');
+        tagsContainer.innerHTML = '';
+        if (caseData.tags) {
+            // Split tags if they are a string, assuming comma or space separated if not already an array
+            // But from backend template loop, we might need to parse. 
+            // For simplicity, let's assume we pass raw string and split it here or pass array.
+            // Let's assume comma separated string for now based on typical tag usage
+            const tags = caseData.tags.split(/[,，\s]+/).filter(t => t.trim());
+            tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'info-tag';
+                span.textContent = tag;
+                tagsContainer.appendChild(span);
+            });
+        }
+        
+        document.getElementById('modalProjectNumber').textContent = caseData.projectNumber || '0';
+        document.getElementById('modalProjectName').textContent = caseData.projectName || '';
+        document.getElementById('modalPlate').textContent = caseData.plate || '';
+        document.getElementById('modalDescription').textContent = caseData.detail || '';
+        
+        document.getElementById('caseModal').classList.add('active');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+
+    function closeModal() {
+        document.getElementById('caseModal').classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+
+    // Close on click outside
+    document.getElementById('caseModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>利亚德案例中心</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #007d7e;
+            --secondary-color: #f8f9fa;
+            --accent-color: #ff6b35;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            color: var(--text-color);
+        }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary-color), #005a5c);
+            box-shadow: 0 2px 15px rgba(0, 125, 126, 0.2);
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(0, 125, 126, 0.9), rgba(0, 90, 92, 0.9)),
+                        url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* 筛选器样式 */
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 15px;
+        }
+
+        .filter-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            display: block;
+            font-size: 1rem;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-option {
+            padding: 8px 18px;
+            background: var(--light-gray);
+            border: 2px solid transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        .filter-option:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-option.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .filter-search {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .filter-search input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .filter-search input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 125, 126, 0.1);
+            outline: none;
+        }
+
+        .search-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #005a5c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 125, 126, 0.3);
+        }
+
+        /* 案例卡片样式 */
+        .cases-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .case-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .case-image {
+            height: 220px;
+            background: var(--light-gray);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .case-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .case-card:hover .case-image img {
+            transform: scale(1.05);
+        }
+
+        .case-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .case-content {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--text-color);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .case-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .case-project {
+            background: var(--light-gray);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .case-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .case-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .case-tag {
+            background: rgba(0, 125, 126, 0.1);
+            color: var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(0, 125, 126, 0.2);
+        }
+
+        .case-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .case-date {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .case-download {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .case-download:hover {
+            background: #005a5c;
+            text-decoration: none;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 分页样式 */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 10px;
+        }
+
+        .page-item {
+            list-style: none;
+        }
+
+        .page-link {
+            padding: 10px 18px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .page-link:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-link.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* 加载动画 */
+        .loading {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light-gray);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #888;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .cases-container {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .stats-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .filter-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-option {
+                width: 100%;
+                text-align: center;
+            }
+
+            .cases-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-search {
+                flex-direction: column;
+            }
+
+            .search-btn {
+                padding: 12px;
+            }
+        }
+
+        /* 底部样式 */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50, #1a2530);
+            color: white;
+            padding: 50px 0 30px;
+            margin-top: 50px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .footer-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-link:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-star"></i>
+                利亚德案例中心
+            </a>
+            <div class="navbar-text text-white ms-auto">
+                <i class="fas fa-phone me-2"></i>技术支持: 400-888-8888
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">利亚德案例素材库</h1>
+            <p class="hero-subtitle">
+                项目及案例数据将持续添加。功能建议及其他问题，请联系市场部王龙，谢谢！
+            </p>
+
+            <div class="stats-container">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-cases">0</div>
+                    <div class="stat-label">总案例数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="total-projects">0</div>
+                    <div class="stat-label">项目数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="total-tags">0</div>
+                    <div class="stat-label">标签分类</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="container">
+        <!-- 筛选器 -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <h2 class="filter-title">筛选条件</h2>
+                <button class="btn btn-outline-primary btn-sm" id="reset-filters">
+                    <i class="fas fa-redo me-1"></i>重置筛选
+                </button>
+            </div>
+
+            <!-- 年份筛选 -->
+            <div class="filter-group">
+                <label class="filter-label">年份：</label>
+                <div class="filter-options" id="year-filters">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 业务模块筛选 -->
+            <div class="filter-group">
+                <label class="filter-label">业务模块：</label>
+                <div class="filter-options" id="plate-filters">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 项目类型筛选 -->
+            <div class="filter-group">
+                <label class="filter-label">项目类型：</label>
+                <div class="filter-options" id="type-filters">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 搜索框 -->
+            <div class="filter-search">
+                <input type="text" id="search-input" placeholder="搜索案例名称、项目名称、标签等...">
+                <button class="search-btn" id="search-btn">
+                    <i class="fas fa-search me-2"></i>搜索
+                </button>
+            </div>
+        </div>
+
+        <!-- 案例列表 -->
+        <div id="cases-container" class="cases-container">
+            <!-- 案例卡片会动态加载到这里 -->
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>正在加载案例数据...</p>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div id="pagination-container" class="pagination-container">
+            <!-- 分页会动态生成 -->
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer">
+        <div class="container">
+            <div class="footer-logo">
+                <i class="fas fa-star me-2"></i>利亚德集团
+            </div>
+            <div class="footer-links">
+                <a href="#" class="footer-link">关于我们</a>
+                <a href="#" class="footer-link">联系我们</a>
+                <a href="#" class="footer-link">服务条款</a>
+                <a href="#" class="footer-link">隐私政策</a>
+                <a href="#" class="footer-link">帮助中心</a>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2025 利亚德集团版权所有. 保留所有权利.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 全局变量
+        let currentPage = 1;
+        let pageSize = 12;
+        let totalPages = 0;
+        let totalCases = 0;
+        let filters = {
+            year: '',
+            plate: '',
+            type: '',
+            search: ''
+        };
+
+        // API 基础 URL
+        const API_BASE = '/api/mobile/v1/';
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载统计数据
+            loadStats();
+
+            // 加载筛选器选项
+            loadFilterOptions();
+
+            // 加载案例数据
+            loadCases();
+
+            // 绑定事件
+            bindEvents();
+        });
+
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch(API_BASE + 'home/');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('total-cases').textContent = data.stats.total_cases || 0;
+                    document.getElementById('total-projects').textContent = data.stats.total_projects || 0;
+                    document.getElementById('total-tags').textContent = data.stats.total_tags || 0;
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+
+        // 加载筛选器选项
+        function loadFilterOptions() {
+            // 年份筛选（生成最近10年）
+            const currentYear = new Date().getFullYear();
+            const yearOptions = [];
+            for (let i = 0; i < 10; i++) {
+                yearOptions.push(currentYear - i);
+            }
+
+            const yearContainer = document.getElementById('year-filters');
+            yearContainer.innerHTML = `
+                <div class="filter-option ${filters.year === '' ? 'active' : ''}" data-value="">全部</div>
+                ${yearOptions.map(year => `
+                    <div class="filter-option ${filters.year === year.toString() ? 'active' : ''}" data-value="${year}">${year}</div>
+                `).join('')}
+            `;
+
+            // 业务模块筛选（从API获取）
+            loadPlates();
+
+            // 项目类型筛选
+            const typeContainer = document.getElementById('type-filters');
+            typeContainer.innerHTML = `
+                <div class="filter-option ${filters.type === '' ? 'active' : ''}" data-value="">全部</div>
+                <div class="filter-option ${filters.type === '智能显示' ? 'active' : ''}" data-value="智能显示">智能显示</div>
+                <div class="filter-option ${filters.type === '文旅夜游' ? 'active' : ''}" data-value="文旅夜游">文旅夜游</div>
+                <div class="filter-option ${filters.type === '虚拟现实' ? 'active' : ''}" data-value="虚拟现实">虚拟现实</div>
+                <div class="filter-option ${filters.type === 'AI与实时计算' ? 'active' : ''}" data-value="AI与实时计算">AI与实时计算</div>
+            `;
+        }
+
+        // 加载业务模块
+        async function loadPlates() {
+            try {
+                // 这里需要根据你的API来调整
+                const plateContainer = document.getElementById('plate-filters');
+                plateContainer.innerHTML = `
+                    <div class="filter-option ${filters.plate === '' ? 'active' : ''}" data-value="">全部</div>
+                    <div class="filter-option ${filters.plate === '智能显示' ? 'active' : ''}" data-value="智能显示">智能显示</div>
+                    <div class="filter-option ${filters.plate === '文旅夜游' ? 'active' : ''}" data-value="文旅夜游">文旅夜游</div>
+                    <div class="filter-option ${filters.plate === '虚拟现实' ? 'active' : ''}" data-value="虚拟现实">虚拟现实</div>
+                    <div class="filter-option ${filters.plate === 'AI与实时计算' ? 'active' : ''}" data-value="AI与实时计算">AI与实时计算</div>
+                `;
+            } catch (error) {
+                console.error('加载业务模块失败:', error);
+            }
+        }
+
+        // 加载案例数据
+        async function loadCases() {
+            const casesContainer = document.getElementById('cases-container');
+            casesContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>正在加载案例数据...</p>
+                </div>
+            `;
+
+            try {
+                // 构建查询参数
+                let url = API_BASE + 'cases/?';
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    page_size: pageSize
+                });
+
+                // 添加筛选条件
+                if (filters.year) {
+                    // 假设API支持年份过滤，根据create_time筛选
+                    // 这里需要根据实际API调整
+                }
+
+                if (filters.plate) {
+                    // 需要根据实际API调整
+                }
+
+                if (filters.type) {
+                    // 需要根据实际API调整
+                }
+
+                if (filters.search) {
+                    params.append('search', filters.search);
+                }
+
+                url += params.toString();
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    totalPages = data.total_pages || 1;
+                    totalCases = data.total || 0;
+
+                    renderCases(data.results || []);
+                    renderPagination();
+                } else {
+                    showEmptyState('加载数据失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('加载案例失败:', error);
+                showEmptyState('网络错误，请检查网络连接');
+            }
+        }
+
+        // 渲染案例卡片
+        function renderCases(cases) {
+            const casesContainer = document.getElementById('cases-container');
+
+            if (!cases || cases.length === 0) {
+                showEmptyState('没有找到相关案例，请尝试其他筛选条件');
+                return;
+            }
+
+            casesContainer.innerHTML = cases.map(caseItem => `
+                <div class="case-card">
+                    <div class="case-image">
+                        <img src="${caseItem.cover_url || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'}"
+                             alt="${caseItem.name}"
+                             onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                        <div class="case-badge">${caseItem.case_type || '案例'}</div>
+                    </div>
+                    <div class="case-content">
+                        <h3 class="case-title">${caseItem.name}</h3>
+
+                        <div class="case-meta">
+                            <span class="case-project">
+                                <i class="fas fa-project-diagram me-1"></i>
+                                ${caseItem.project_name || '未分类项目'}
+                            </span>
+                            <span>
+                                <i class="fas fa-download me-1"></i>
+                                ${caseItem.download_count || 0} 次下载
+                            </span>
+                        </div>
+
+                        <p class="case-description">
+                            ${caseItem.detail_summary || caseItem.detail || '暂无描述信息'}
+                        </p>
+
+                        <div class="case-tags">
+                            <span class="case-tag">${caseItem.plate_info?.business_name || caseItem.project_type || '未分类'}</span>
+                            ${caseItem.case_type ? `<span class="case-tag">${caseItem.case_type}</span>` : ''}
+                        </div>
+
+                        <div class="case-actions">
+                            <span class="case-date">
+                                <i class="far fa-calendar me-1"></i>
+                                ${formatDate(caseItem.create_time)}
+                            </span>
+                            <a href="${caseItem.download_url || '#'}" class="case-download" target="_blank">
+                                <i class="fas fa-download me-1"></i>下载
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 显示空状态
+        function showEmptyState(message) {
+            const casesContainer = document.getElementById('cases-container');
+            casesContainer.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>${message}</h3>
+                    <p>请尝试调整筛选条件或搜索关键词</p>
+                </div>
+            `;
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const paginationContainer = document.getElementById('pagination-container');
+
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+
+            let paginationHTML = '<ul class="pagination">';
+
+            // 上一页
+            if (currentPage > 1) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" data-page="${currentPage - 1}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                `;
+            }
+
+            // 页码
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link ${i === currentPage ? 'active' : ''}" href="#" data-page="${i}">${i}</a>
+                    </li>
+                `;
+            }
+
+            // 下一页
+            if (currentPage < totalPages) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" data-page="${currentPage + 1}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                `;
+            }
+
+            paginationHTML += '</ul>';
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 筛选选项点击事件
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('filter-option')) {
+                    const filterType = e.target.parentElement.id.replace('-filters', '');
+                    const value = e.target.dataset.value;
+
+                    // 更新选中状态
+                    e.target.parentElement.querySelectorAll('.filter-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    e.target.classList.add('active');
+
+                    // 更新筛选条件
+                    filters[filterType] = value;
+                    currentPage = 1;
+                    loadCases();
+                }
+            });
+
+            // 搜索按钮点击事件
+            document.getElementById('search-btn').addEventListener('click', function() {
+                const searchInput = document.getElementById('search-input');
+                filters.search = searchInput.value.trim();
+                currentPage = 1;
+                loadCases();
+            });
+
+            // 搜索框回车事件
+            document.getElementById('search-input').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('search-btn').click();
+                }
+            });
+
+            // 重置筛选按钮
+            document.getElementById('reset-filters').addEventListener('click', function() {
+                filters = {
+                    year: '',
+                    plate: '',
+                    type: '',
+                    search: ''
+                };
+                document.getElementById('search-input').value = '';
+                loadFilterOptions();
+                currentPage = 1;
+                loadCases();
+            });
+
+            // 分页点击事件（事件委托）
+            document.getElementById('pagination-container').addEventListener('click', function(e) {
+                if (e.target.classList.contains('page-link') || e.target.parentElement.classList.contains('page-link')) {
+                    e.preventDefault();
+                    const pageLink = e.target.classList.contains('page-link') ? e.target : e.target.parentElement;
+                    const page = parseInt(pageLink.dataset.page);
+                    if (page && page !== currentPage) {
+                        currentPage = page;
+                        loadCases();
+                        // 滚动到顶部
+                        window.scrollTo({ top: 600, behavior: 'smooth' });
+                    }
+                }
+            });
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '未知日期';
+
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        // 暴露全局函数供onerror使用
+        window.formatDate = formatDate;
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+/* 为标签管理添加树形缩进 */
+.field-name .mptt-indicator {
+    margin-right: 10px;
+    display: inline-block;
+    width: 20px;
+    text-align: center;
+}
+
+.mptt-level-1 { padding-left: 20px; }
+.mptt-level-2 { padding-left: 40px; }
+.mptt-level-3 { padding-left: 60px; }
+
+.tag-parent-tree {
+    margin-top: 10px;
+    width: 100%;
+    max-width: 760px;
+}
+
+.tag-parent-tree__input-wrap {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+}
+
+.tag-parent-tree__display {
+    flex: 1;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.tag-parent-tree button {
+    appearance: none;
+    background: transparent !important;
+    border: 0;
+    font: inherit;
+    color: inherit;
+}
+
+.tag-parent-tree__dropdown-toggle {
+    width: 42px;
+    border: 1px solid #d9d9d9;
+    border-left: none;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background: transparent !important;
+    cursor: pointer;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tag-parent-tree__input-wrap.is-open .tag-parent-tree__dropdown-toggle {
+    color: #0050b3;
+}
+
+.tag-parent-tree--dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    margin-top: 6px;
+    max-width: 760px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: transparent !important;
+}
+
+.w-field__input {
+    position: relative;
+}
+
+.tag-parent-tree__container {
+    padding: 12px;
+    max-height: 420px;
+    overflow: auto;
+    background: transparent !important;
+}
+
+.tag-parent-tree__root,
+.tag-parent-tree__children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tag-parent-tree__children {
+    margin-left: 18px;
+    padding-left: 14px;
+}
+
+.tag-parent-tree__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+}
+
+.tag-parent-tree__toggle {
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: transparent !important;
+    cursor: pointer;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex: 0 0 22px;
+}
+
+.tag-parent-tree__toggle:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.tag-parent-tree__label {
+    border: none;
+    background: transparent !important;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    text-align: left;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.tag-parent-tree__label:hover {
+    color: #0050b3;
+    background: transparent !important;
+}
+
+.tag-parent-tree__label.is-selected {
+    color: #0050b3;
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 #0050b3;
+    background: transparent !important;
+}

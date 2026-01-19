@@ -1,0 +1,40 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n %}
+
+{% block titletag %}{% if title %}{{ title }} - 利亚德案例素材管理平台{% else %}利亚德案例素材管理平台{% endif %}{% endblock %}
+
+{% block branding_title %}利亚德案例素材管理平台{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <style>
+        /* 添加利亚德标识到顶部导航 */
+        .w-header__logo:before {
+            content: "利亚德";
+            color: #007d7e;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* 修改页脚信息 */
+        .w-footer {
+            border-top: 1px solid #e6e6e6;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+
+        .w-footer p {
+            color: #666;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+    </style>
+{% endblock %}
+
+{% block footer %}
+    <footer class="w-footer">
+        <p>利亚德 {% now "Y" %} - 案例素材管理平台</p>
+        <p>版本 2.0 </p>
+    </footer>
+{% endblock %}

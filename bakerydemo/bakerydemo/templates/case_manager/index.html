@@ -1,0 +1,92 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n %}
+
+{% block titletag %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .case-manager-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .case-manager-table th, .case-manager-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .case-manager-table th {
+            background-color: #f2f2f2;
+        }
+        .case-manager-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title=title icon="doc-full" %}
+
+    <div class="nice-padding">
+        <h2>{{ model_name }} 列表</h2>
+
+        {% if items %}
+            <table class="case-manager-table">
+                <thead>
+                    <tr>
+                        {% comment %}
+                        动态显示表头
+                        我们根据第一个对象的字段来生成表头
+                        {% endcomment %}
+                        {% for field in items.0._meta.fields %}
+                            {% if field.name not in excluded_fields %}
+                                <th>{{ field.verbose_name }}</th>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            {% for field in item._meta.fields %}
+                                {% if field.name not in excluded_fields %}
+                                    <td>
+                                        {% if field.name == 'id' %}
+                                            {{ item.id }}
+                                        {% elif field.name == 'name' %}
+                                            {{ item.name|default:"" }}
+                                        {% elif field.name == 'tag_name' %}
+                                            {{ item.tag_name|default:"" }}
+                                        {% elif field.name == 'case_type' %}
+                                            {{ item.case_type|default:"" }}
+                                        {% elif field.name == 'project_name' %}
+                                            {{ item.project_name|default:"" }}
+                                        {% elif field.name == 'downloader' %}
+                                            {{ item.downloader|default:"" }}
+                                        {% elif field.name == 'file_name' %}
+                                            {{ item.file_name|default:"" }}
+                                        {% elif field.name == 'business_name' %}
+                                            {{ item.business_name|default:"" }}
+                                        {% elif field.name == 'title' %}
+                                            {{ item.title|default:"" }}
+                                        {% else %}
+                                            {{ item|getattr:field.name|default:"" }}
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>没有找到数据</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // 可以添加一些JavaScript代码来增强功能
+        console.log("{{ model_name }} 页面加载完成");
+    </script>
+{% endblock %}

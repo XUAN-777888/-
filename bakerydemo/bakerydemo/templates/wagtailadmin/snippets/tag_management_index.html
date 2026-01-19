@@ -1,0 +1,158 @@
+{% extends "wagtailadmin/snippets/index.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block content %}
+    <header class="w-header">
+        <div class="row">
+            <div class="left">
+                <div class="col">
+                    <h1 class="w-header__title">{% icon classname="w-header__glyph" name=icon %}{{ title }}</h1>
+                </div>
+            </div>
+            <div class="right">
+                <div class="col">
+                    {% if can_add_snippet %}
+                        <a href="{% url view.add_url_name %}" class="button bicolor button--icon">{% icon name="plus" wrapped=1 %}{% blocktrans trimmed with snippet_type_name=model_opts.verbose_name %}Add {{ snippet_type_name }}{% endblocktrans %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="nice-padding">
+        {% if tag_tree %}
+            <div id="snippet-results">
+                <table class="listing">
+                    <thead>
+                        <tr>
+                            <th>{% trans "标签名称" %}</th>
+                            <th>{% trans "板块" %}</th>
+                            <th>{% trans "排序" %}</th>
+                            <th>{% trans "状态" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in tag_tree %}
+                            {% with tag=item.tag level=item.level %}
+                            <tr id="snippet-row-{{ tag.pk }}"
+                                class="{% cycle 'odd' 'even' %} level-{{ level }} {% if tag.has_children %}has-children{% endif %}"
+                                data-level="{{ level }}"
+                                data-parent-id="{{ tag.parent_id }}"
+                                {% if level > 0 %}style="display: none;"{% endif %}>
+                                <td class="title">
+                                    <div style="padding-left: {% widthratio level 1 20 %}px; display: flex; align-items: center;">
+                                        {% if tag.has_children %}
+                                            <button class="toggle-children button button-small button-secondary"
+                                                    data-item-id="{{ tag.pk }}"
+                                                    data-expanded="false">+</button>
+                                        {% else %}
+                                            <span class="spacer" style="width: 24px;"></span>
+                                        {% endif %}
+                                        <a href="{% url view.edit_url_name tag.pk|admin_urlquote %}" class="snippet-title" style="margin-left: 8px;">{{ tag.tag_name }}</a>
+                                    </div>
+                                </td>
+                                <td>{{ tag.plate|default:"" }}</td>
+                                <td>{{ tag.sort }}</td>
+                                <td>
+                                    {% if tag.state == 0 %}
+                                        <span class="status-tag primary">启用</span>
+                                    {% else %}
+                                        <span class="status-tag">禁用</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endwith %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="no-results-message">{% blocktrans trimmed with snippet_type_name_plural=model_opts.verbose_name_plural %}No {{ snippet_type_name_plural }} have been created.{% endblocktrans %}</p>
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 展开/折叠功能
+            document.querySelectorAll('.toggle-children').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    var itemId = this.getAttribute('data-item-id');
+                    var isExpanded = this.getAttribute('data-expanded') === 'true';
+                    var currentRow = document.getElementById('snippet-row-' + itemId);
+                    var currentLevel = parseInt(currentRow.getAttribute('data-level'));
+
+                    // 切换按钮状态
+                    if (isExpanded) {
+                        this.textContent = '+';
+                        this.setAttribute('data-expanded', 'false');
+                        // 隐藏所有子节点
+                        hideChildren(itemId, currentLevel);
+                    } else {
+                        this.textContent = '-';
+                        this.setAttribute('data-expanded', 'true');
+                        // 显示直接子节点
+                        showChildren(itemId, currentLevel);
+                    }
+                });
+            });
+
+            function showChildren(parentId, parentLevel) {
+                var allRows = document.querySelectorAll('tr[data-level]');
+
+                for (var i = 0; i < allRows.length; i++) {
+                    var row = allRows[i];
+                    var rowLevel = parseInt(row.getAttribute('data-level'));
+                    var rowParentId = row.getAttribute('data-parent-id');
+
+                    if (rowParentId === parentId && rowLevel === parentLevel + 1) {
+                        row.style.display = '';
+                    }
+                }
+            }
+
+            function hideChildren(parentId, parentLevel) {
+                var allRows = document.querySelectorAll('tr[data-level]');
+
+                for (var i = 0; i < allRows.length; i++) {
+                    var row = allRows[i];
+                    var rowLevel = parseInt(row.getAttribute('data-level'));
+                    var rowParentId = row.getAttribute('data-parent-id');
+
+                    if (rowParentId === parentId && rowLevel === parentLevel + 1) {
+                        row.style.display = 'none';
+                        // 同时隐藏子节点的子节点
+                        var rowId = row.id.replace('snippet-row-', '');
+                        hideChildren(rowId, rowLevel);
+
+                        // 重置子节点的展开状态
+                        var childButton = row.querySelector('.toggle-children');
+                        if (childButton) {
+                            childButton.textContent = '+';
+                            childButton.setAttribute('data-expanded', 'false');
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <style>
+        .toggle-children {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            line-height: 1;
+        }
+        .spacer {
+            display: inline-block;
+            width: 24px;
+        }
+        tr[data-level] {
+            transition: all 0.3s ease;
+        }
+    </style>
+{% endblock %}

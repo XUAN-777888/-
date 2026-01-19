@@ -1,0 +1,135 @@
+{% extends "wagtailadmin/snippets/index.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        // 在 Wagtail 的 JS 之后执行
+        (function() {
+            'use strict';
+
+            // 等待页面完全加载
+            window.addEventListener('load', function() {
+                console.log('页面完全加载，初始化标签树');
+
+                function initTagTree() {
+                    const buttons = document.querySelectorAll('.toggle-btn');
+                    console.log('初始化时找到的按钮:', buttons.length);
+
+                    buttons.forEach(button => {
+                        // 移除可能存在的旧事件监听器
+                        const newButton = button.cloneNode(true);
+                        button.parentNode.replaceChild(newButton, button);
+
+                        // 添加新的事件监听器
+                        newButton.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            const tagId = this.getAttribute('data-tag-id');
+                            console.log('按钮点击:', tagId);
+
+                            // 执行折叠功能
+                            toggleChildren(tagId, this);
+                        });
+                    });
+                }
+
+                // 立即初始化
+                initTagTree();
+
+                // 如果 Wagtail 有动态内容，可能需要延迟初始化
+                setTimeout(initTagTree, 500);
+            });
+
+            function toggleChildren(parentId, button) {
+                console.log('执行折叠功能:', parentId);
+
+                // 这里实现实际的折叠逻辑
+                const allRows = document.querySelectorAll('.tag-row');
+                let parentIndex = -1;
+
+                // 找到父行
+                for (let i = 0; i < allRows.length; i++) {
+                    if (allRows[i].getAttribute('data-tag-id') === parentId) {
+                        parentIndex = i;
+                        break;
+                    }
+                }
+
+                if (parentIndex === -1) return;
+
+                const parentLevel = parseInt(allRows[parentIndex].getAttribute('data-tag-level')) || 0;
+
+                // 找到子行
+                for (let i = parentIndex + 1; i < allRows.length; i++) {
+                    const row = allRows[i];
+                    const rowLevel = parseInt(row.getAttribute('data-tag-level')) || 0;
+                    const rowParentId = row.getAttribute('data-parent-id');
+
+                    if (rowLevel <= parentLevel) break;
+                    if (rowParentId === parentId) {
+                        row.style.display = row.style.display === 'none' ? '' : 'none';
+                    }
+                }
+
+                // 切换按钮图标
+                button.textContent = button.textContent === '➖' ? '➕' : '➖';
+            }
+        })();
+    </script>
+{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title=view.page_title icon=view.icon search_url=view.index_url %}
+
+    <div class="nice-padding">
+        {% if objects %}
+            <table class="listing">
+                <thead>
+                    <tr>
+                        <th class="title">标签名称</th>
+                        <th>业务模块</th>
+                        <th>排序</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in objects %}
+                        <tr class="tag-row"
+                            data-tag-id="{{ item.id }}"
+                            data-parent-id="{{ item.parent_id }}"
+                            data-tag-level="{{ item.tag_level }}">
+                            <td class="title">
+                                <div style="display: flex; align-items: center; padding-left: {% widthratio item.tag_level 1 20 %}px;">
+                                    {% if item.has_children %}
+                                        <button class="toggle-btn" data-tag-id="{{ item.id }}">➖</button>
+                                    {% else %}
+                                        <span style="margin-right: 5px; color: #ccc;">•</span>
+                                    {% endif %}
+                                    <a href="{% url view.edit_url_name item.pk|admin_urlquote %}">{{ item.tag_name }}</a>
+                                </div>
+                            </td>
+                            <td>{{ item.plate|default:"-" }}</td>
+                            <td>{{ item.sort }}</td>
+                            <td>
+                                {% if item.state == 1 %}
+                                    <span class="status-tag primary">启用</span>
+                                {% else %}
+                                    <span class="status-tag">禁用</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url view.edit_url_name item.pk|admin_urlquote %}" class="button button-small button-secondary">编辑</a>
+                                <a href="{% url view.delete_url_name item.pk|admin_urlquote %}" class="button button-small no">删除</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>没有找到标签数据。</p>
+        {% endif %}
+    </div>
+{% endblock %}

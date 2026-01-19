@@ -1,0 +1,54 @@
+<div class="horizontal-tag-filter-panel">
+    <div class="tag-filter-header">
+        <h3>{{ top_tag.tag_name }}</h3>
+    </div>
+    <div class="horizontal-tags-container">
+        {% for tag in child_tags %}
+            <div class="horizontal-tag {% if tag.id in current_tag_ids %}selected{% endif %}"
+                 data-tag-id="{{ tag.id }}"
+                 data-tag-name="{{ tag.tag_name }}">
+                {{ tag.tag_name }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化横向标签点击事件
+    const tags = document.querySelectorAll('.horizontal-tag');
+    tags.forEach(tag => {
+        tag.addEventListener('click', function() {
+            const tagId = this.dataset.tagId;
+            const tagName = this.dataset.tagName;
+
+            // 获取当前值
+            const tagIdsField = document.querySelector('#id_tag_ids');
+            const tagNameField = document.querySelector('#id_tag_name');
+
+            let currentTagIds = tagIdsField.value ? tagIdsField.value.split(',').map(id => id.trim()) : [];
+            let currentTagNames = tagNameField.value ? tagNameField.value.split(',').map(name => name.trim()) : [];
+
+            if (this.classList.contains('selected')) {
+                // 取消选中
+                this.classList.remove('selected');
+                currentTagIds = currentTagIds.filter(id => id !== tagId);
+                currentTagNames = currentTagNames.filter(name => name !== tagName);
+            } else {
+                // 选中
+                this.classList.add('selected');
+                currentTagIds.push(tagId);
+                currentTagNames.push(tagName);
+            }
+
+            // 更新字段值
+            tagIdsField.value = currentTagIds.join(', ');
+            tagNameField.value = currentTagNames.join(', ');
+
+            // 触发change事件
+            tagIdsField.dispatchEvent(new Event('change', { bubbles: true }));
+            tagNameField.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+});
+</script>

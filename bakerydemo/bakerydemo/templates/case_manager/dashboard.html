@@ -1,0 +1,110 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n %}
+
+{% block titletag %}{{ page_title|default:"案例素材管理" }}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .case-material-tabs {
+        display: flex;
+        border-bottom: 1px solid #e6e6e6;
+        margin-bottom: 20px;
+        background: #fff;
+        padding: 0 20px;
+    }
+
+    .case-material-tab {
+        padding: 12px 20px;
+        text-decoration: none;
+        color: #333;
+        border: 1px solid transparent;
+        border-bottom: none;
+        margin-bottom: -1px;
+        border-radius: 3px 3px 0 0;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .case-material-tab:hover {
+        background: #f5f5f5;
+        color: #007d7e;
+    }
+
+    .case-material-tab.active {
+        border-color: #e6e6e6;
+        background: #fff;
+        border-bottom: 1px solid #fff;
+        color: #007d7e;
+        position: relative;
+    }
+
+    .case-material-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #007d7e;
+    }
+
+    .case-material-content {
+        padding: 0 20px;
+    }
+
+    .welcome-message {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .welcome-message h2 {
+        margin-bottom: 10px;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title=page_title|default:"案例素材管理" icon="folder-open-1" %}
+
+<div class="case-material-tabs">
+    <a href="/admin/snippets/caseManager/casemanagement/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/casemanagement/' %}active{% endif %}">
+        案例管理
+    </a>
+    <a href="/admin/snippets/caseManager/project/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/project/' %}active{% endif %}">
+        项目管理
+    </a>
+    <a href="/admin/snippets/caseManager/downloadrecord/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/downloadrecord/' %}active{% endif %}">
+        下载记录
+    </a>
+    <a href="/admin/caseManager/downloadrecord-stats/" class="case-material-tab {% if request.path == '/admin/caseManager/downloadrecord-stats/' %}active{% endif %}">
+        下载记录统计
+    </a>
+    <a href="/admin/snippets/caseManager/filemanagement/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/filemanagement/' %}active{% endif %}">
+        文件管理
+    </a>
+    <a href="/admin/snippets/caseManager/businesssection/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/businesssection/' %}active{% endif %}">
+        业务模块
+    </a>
+    <a href="/admin/snippets/caseManager/tagmanagement/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/tagmanagement/' %}active{% endif %}">
+        标签管理
+    </a>
+    <a href="/admin/snippets/caseManager/prompttitle/" class="case-material-tab {% if request.path == '/admin/snippets/caseManager/prompttitle/' %}active{% endif %}">
+        提示标题
+    </a>
+</div>
+
+<div class="case-material-content">
+    {% if request.path == '/admin/case-material/' %}
+    <div class="welcome-message">
+        <h2>欢迎使用案例素材管理系统</h2>
+        <p>请从上方导航栏选择一个功能模块开始操作</p>
+    </div>
+    {% else %}
+        {# 这里会显示各个功能模块的内容 #}
+        {% block inner_content %}{% endblock %}
+    {% endif %}
+</div>
+{% endblock %}

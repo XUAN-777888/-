@@ -1,0 +1,39 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block content %}
+    <header class="w-header">
+        <div class="row">
+            <div class="left">
+                <div class="col">
+                    <h1 class="w-header__title">{% icon classname="w-header__glyph" name=header_icon %}{{ title }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="nice-padding">
+        {% if items %}
+            <table class="listing">
+                <thead>
+                    <tr>
+                        {% for field in items.0.get_fields %}
+                            <th>{{ field.verbose_name }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            {% for field in item.get_fields %}
+                                <td>{{ item|getattr:field.name }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>没有找到数据</p>
+        {% endif %}
+    </div>
+{% endblock %}

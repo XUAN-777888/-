@@ -1,0 +1,220 @@
+{% extends "wagtailadmin/shared/field.html" %}
+{% load i18n %}
+
+{% block form_field %}
+    <div class="case-management-form">
+        {{ block.super }}
+
+        {# 添加横向标签选择器 #}
+        <div class="horizontal-tag-selector-container" style="margin-top: 20px;">
+            <h3>快速标签选择</h3>
+
+            {# 添加已选标签显示区域 #}
+            <div class="selected-tags-area" style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="margin: 0; font-size: 14px; color: #666;">已选标签</h4>
+                    <a href="javascript:void(0);" id="clear-all-tags" style="color: #ff4d4f; font-size: 13px; text-decoration: none; cursor: pointer;">清空所有</a>
+                </div>
+                <div id="selected-tags-pool" style="padding: 10px; background: #f5f5f5; border: 1px solid #e6e6e6; border-radius: 4px; min-height: 46px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                    <span class="placeholder-text" style="color: #999; font-size: 13px; font-style: italic;">暂无已选标签，请从下方选择</span>
+                </div>
+            </div>
+
+            {% macro render_hierarchical_tags(tags, current_tag_ids, level=1) %}
+                <div class="tags-level-{{ level }}" style="margin-left: {% widthratio level 1 20 %}px; margin-bottom: 10px;">
+                    {% for tag in tags %}
+                        <div class="tag-item level-{{ level }}" style="margin-bottom: 8px;">
+                            <div class="horizontal-tag {% if tag.id in current_tag_ids %}selected{% endif %}"
+                                 data-tag-id="{{ tag.id }}"
+                                 data-tag-name="{{ tag.tag_name }}"
+                                 data-tag-level="{{ tag.tag_level }}"
+                                 data-parent-id="{{ tag.parent_id }}"
+                                 style="display: inline-flex; align-items: center; padding: 6px 12px; background: {% if tag.id in current_tag_ids %}#007d7e{% else %}white{% endif %}; border: 1px solid {% if tag.id in current_tag_ids %}#007d7e{% else %}#d9d9d9{% endif %}; border-radius: 4px; cursor: pointer; transition: all 0.2s ease; font-size: 13px; color: {% if tag.id in current_tag_ids %}white{% else %}#333{% endif %}; {% if level > 1 %}margin-left: 10px;{% endif %} user-select: none;">
+                                <span class="tag-indent" style="margin-right: {% widthratio level 1 8 %}px;"></span>
+                                {{ tag.tag_name }}
+                                {% if tag.has_children %}
+                                    <span class="tag-level-indicator" style="margin-left: 4px; font-size: 11px; color: #999;">({{ tag.tag_level }})</span>
+                                {% endif %}
+                            </div>
+                            
+                            {# 递归渲染子标签 #}
+                            {% if tag.children %}
+                                {{ render_hierarchical_tags(tag.children, current_tag_ids, level + 1) }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endmacro %}
+
+            {% for group in form.get_tag_groups %}
+                <div class="tag-group" style="margin-bottom: 20px; padding: 15px; border: 1px solid #e6e6e6; border-radius: 4px; background: #fafafa;">
+                    <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: 600; color: #333; border-bottom: 1px solid #e6e6e6; padding-bottom: 8px;">
+                        {{ group.top_tag.tag_name }}
+                    </h4>
+
+                    <div class="hierarchical-tags-container">
+                        {{ render_hierarchical_tags(group.child_tags, group.current_tag_ids) }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化横向标签点击事件
+        const tags = document.querySelectorAll('.horizontal-tag');
+        const tagIdsField = document.querySelector('#id_tag_ids');
+        const tagNameField = document.querySelector('#id_tag_name');
+        const selectedTagsPool = document.querySelector('#selected-tags-pool');
+        const clearAllBtn = document.querySelector('#clear-all-tags');
+        const placeholderText = selectedTagsPool.querySelector('.placeholder-text');
+
+        // 更新已选标签显示
+        function updateSelectedTagsDisplay() {
+            // 获取当前选中的标签信息
+            const currentTagIds = tagIdsField.value ? tagIdsField.value.split(',').map(id => id.trim()) : [];
+            const currentTagNames = tagNameField.value ? tagNameField.value.split(',').map(name => name.trim()) : [];
+            
+            // 清空显示区域（保留placeholder但隐藏）
+            selectedTagsPool.innerHTML = '';
+            
+            if (currentTagIds.length === 0) {
+                selectedTagsPool.appendChild(placeholderText);
+                placeholderText.style.display = 'inline';
+                return;
+            }
+
+            // 创建标签元素
+            currentTagIds.forEach((id, index) => {
+                const name = currentTagNames[index] || id; // 如果没有对应的名字，使用ID
+                
+                const tagEl = document.createElement('div');
+                tagEl.className = 'selected-tag-item';
+                tagEl.dataset.tagId = id;
+                tagEl.style.cssText = 'display: inline-flex; align-items: center; padding: 4px 10px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 4px; font-size: 13px; color: #0050b3;';
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = name;
+                tagEl.appendChild(textSpan);
+                
+                const closeBtn = document.createElement('span');
+                closeBtn.innerHTML = '×';
+                closeBtn.style.cssText = 'margin-left: 6px; cursor: pointer; color: #999; font-weight: bold; font-size: 14px;';
+                closeBtn.onmouseover = function() { this.style.color = '#ff4d4f'; };
+                closeBtn.onmouseout = function() { this.style.color = '#999'; };
+                
+                // 点击删除单个标签
+                closeBtn.onclick = function(e) {
+                    e.stopPropagation();
+                    removeTag(id, name);
+                };
+                
+                tagEl.appendChild(closeBtn);
+                selectedTagsPool.appendChild(tagEl);
+            });
+        }
+
+        // 移除单个标签
+        function removeTag(id, name) {
+            // 更新输入框
+            let currentTagIds = tagIdsField.value ? tagIdsField.value.split(',').map(tid => tid.trim()) : [];
+            let currentTagNames = tagNameField.value ? tagNameField.value.split(',').map(tname => tname.trim()) : [];
+            
+            const index = currentTagIds.indexOf(id);
+            if (index > -1) {
+                currentTagIds.splice(index, 1);
+                currentTagNames.splice(index, 1); // 假设一一对应
+                
+                tagIdsField.value = currentTagIds.join(', ');
+                tagNameField.value = currentTagNames.join(', ');
+                
+                // 更新下方标签选择器的状态
+                const tagBtn = document.querySelector(`.horizontal-tag[data-tag-id="${id}"]`);
+                if (tagBtn) {
+                    tagBtn.classList.remove('selected');
+                    tagBtn.style.background = 'white';
+                    tagBtn.style.borderColor = '#d9d9d9';
+                    tagBtn.style.color = '#333';
+                }
+                
+                updateSelectedTagsDisplay();
+                
+                // 触发change事件
+                tagIdsField.dispatchEvent(new Event('change', { bubbles: true }));
+                tagNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        // 清空所有标签
+        if (clearAllBtn) {
+            clearAllBtn.addEventListener('click', function() {
+                tagIdsField.value = '';
+                tagNameField.value = '';
+                
+                // 重置所有标签按钮状态
+                tags.forEach(tag => {
+                    tag.classList.remove('selected');
+                    tag.style.background = 'white';
+                    tag.style.borderColor = '#d9d9d9';
+                    tag.style.color = '#333';
+                });
+                
+                updateSelectedTagsDisplay();
+                
+                // 触发change事件
+                tagIdsField.dispatchEvent(new Event('change', { bubbles: true }));
+                tagNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+
+        // 初始化显示
+        updateSelectedTagsDisplay();
+
+        tags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                const tagId = this.dataset.tagId;
+                const tagName = this.dataset.tagName;
+
+                // 获取当前值
+                let currentTagIds = tagIdsField.value ? tagIdsField.value.split(',').map(id => id.trim()) : [];
+                let currentTagNames = tagNameField.value ? tagNameField.value.split(',').map(name => name.trim()) : [];
+
+                if (this.classList.contains('selected')) {
+                    // 取消选中
+                    this.classList.remove('selected');
+                    this.style.background = 'white';
+                    this.style.borderColor = '#d9d9d9';
+                    this.style.color = '#333';
+
+                    const index = currentTagIds.indexOf(tagId);
+                    if (index > -1) {
+                        currentTagIds.splice(index, 1);
+                        currentTagNames.splice(index, 1);
+                    }
+                } else {
+                    // 选中
+                    this.classList.add('selected');
+                    this.style.background = '#007d7e';
+                    this.style.borderColor = '#007d7e';
+                    this.style.color = 'white';
+
+                    currentTagIds.push(tagId);
+                    currentTagNames.push(tagName);
+                }
+
+                // 更新字段值
+                tagIdsField.value = currentTagIds.join(', ');
+                tagNameField.value = currentTagNames.join(', ');
+                
+                // 更新上方显示
+                updateSelectedTagsDisplay();
+
+                // 触发change事件
+                tagIdsField.dispatchEvent(new Event('change', { bubbles: true }));
+                tagNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        });
+    });
+    </script>
+{% endblock %}
